@@ -1,0 +1,61 @@
+module param_timer_tf_tb;
+
+    // Inputs
+    reg clk;
+    reg reset;
+
+    // Outputs
+    wire RED;
+    wire GREEN;
+    wire YELLOW;
+
+    // DUT Instantiation
+    param_timer_tf #(
+        .N(2),
+        .COUNT_WIDTH(5),
+        .RED_TIME(10),
+        .GREEN_TIME(15),
+        .YELLOW_TIME(5)
+    ) dut (
+        .clk(clk),
+        .reset(reset),
+        .RED(RED),
+        .GREEN(GREEN),
+        .YELLOW(YELLOW)
+    );
+
+    // Clock Generation (10 ns period)
+    initial begin
+        clk = 0;
+        forever #5 clk = ~clk;
+    end
+
+    // Stimulus
+    initial begin
+
+        // Apply Reset
+        reset = 1;
+        #20;
+        reset = 0;
+
+        // Run Simulation
+        #500;
+
+        $finish;
+    end
+
+    // Monitor Signals
+    initial begin
+        $monitor(
+            "Time=%0t | Reset=%b | State=%b | Counter=%0d | RED=%b GREEN=%b YELLOW=%b",
+            $time,
+            reset,
+            dut.state,
+            dut.counter,
+            RED,
+            GREEN,
+            YELLOW
+        );
+    end
+
+endmodule
