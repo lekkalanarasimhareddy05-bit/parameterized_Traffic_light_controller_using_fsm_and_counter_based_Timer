@@ -1,0 +1,124 @@
+module param_timer_tf #(
+
+    parameter N = 2,
+    parameter COUNT_WIDTH = 5,
+
+    // State Encoding
+    parameter RED_ST    = 2'b00,
+    parameter GREEN_ST  = 2'b01,
+    parameter YELLOW_ST = 2'b10,
+
+    // Timing
+    parameter RED_TIME    = 10,
+    parameter GREEN_TIME  = 15,
+    parameter YELLOW_TIME = 3
+
+)(
+    input clk,
+    input reset,
+
+    output reg RED,
+    output reg GREEN,
+    output reg YELLOW
+);
+
+    // State Registers
+    reg [N-1:0] state, next_state;
+
+    // Counter
+    reg [COUNT_WIDTH-1:0] counter;
+
+    //=================================
+    // Next State Logic
+    //=================================
+    always @(*) begin
+
+        case(state)
+
+            RED_ST:
+                next_state = GREEN_ST;
+
+            GREEN_ST:
+                next_state = YELLOW_ST;
+
+            YELLOW_ST:
+                next_state = RED_ST;
+
+            default:
+                next_state = RED_ST;
+
+        endcase
+
+    end
+
+    //=================================
+    // State Register
+    //=================================
+    always @(posedge clk or posedge reset) begin
+
+        if(reset)
+            state <= RED_ST;
+
+        else if(counter == 0)
+            state <= next_state;
+
+    end
+
+    //=================================
+    // Counter Logic
+    //=================================
+    always @(posedge clk or posedge reset) begin
+
+        if(reset)
+            counter <= RED_TIME;
+
+        else begin
+
+            if(counter > 0)
+                counter <= counter - 1;
+
+            else begin
+
+                if(next_state == RED_ST)
+                    counter <= RED_TIME;
+
+                else if(next_state == GREEN_ST)
+                    counter <= GREEN_TIME;
+
+                else
+                    counter <= YELLOW_TIME;
+
+            end
+
+        end
+
+    end
+
+    //=================================
+    // Output Logic
+    //=================================
+    always @(*) begin
+
+        RED    = 0;
+        GREEN  = 0;
+        YELLOW = 0;
+
+        case(state)
+
+            RED_ST:
+                RED = 1;
+
+            GREEN_ST:
+                GREEN = 1;
+
+            YELLOW_ST:
+                YELLOW = 1;
+
+            default:
+                RED = 1;
+
+        endcase
+
+    end
+
+endmodule
